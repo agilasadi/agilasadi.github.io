@@ -6,7 +6,6 @@ function boot() {
     bootPointerRing(document, {
         onPosition: texture.gather,
         onLeave: texture.disperse,
-        onStrike: texture.strike,
     })
 
     texture.setEnabled(true)
