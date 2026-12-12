@@ -899,7 +899,7 @@ body {
   background: linear-gradient(
         to top,
         rgb(var(--ui-bg) / 0) 0%,
-        rgb(var(--ui-bg)) 100%
+        rgb(var(--ui-bg) / 0.75) 100%
     );
 }
 
@@ -908,7 +908,7 @@ body {
   background: linear-gradient(
         to bottom,
         rgb(var(--ui-bg) / 0) 0%,
-        rgb(var(--ui-bg)) 100%
+        rgb(var(--ui-bg) / 0.75) 100%
     );
 }
 
