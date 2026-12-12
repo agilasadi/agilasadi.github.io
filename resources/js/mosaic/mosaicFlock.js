@@ -27,8 +27,12 @@ export const INTEREST_MIN_S = 2
 export const INTEREST_MAX_S = 5
 export const INTEREST_MAX_DT = 0.1
 export const INTEREST_RADIUS_RATIO = 1.25
-export const REACH_RATIO = 3
+export const REACH_MIN_RATIO = 1.5
+export const REACH_MAX_RATIO = 4
 export const RECRUIT_SPEED = 900
+export const GRAVITY_EXPONENT = 0.5
+export const GRAVITY_FULL_MASS = 0.35
+export const GRAVITY_EASE_S = 0.35
 export const CORE_EXPONENT = 0.7
 export const APPEAR_SPREAD_S = 1.4
 export const RUSH_DELAY_MAX_S = 0.3
@@ -112,6 +116,18 @@ export function scatterCellIndices(count, cols, rows, firstRow = 0, random = Mat
     return [...picks]
 }
 
+export function gravityForMass(mass) {
+    if (!(mass > 0)) {
+        return 0
+    }
+
+    return Math.min(1, mass / GRAVITY_FULL_MASS) ** GRAVITY_EXPONENT
+}
+
+function lerp(from, to, t) {
+    return from + (to - from) * t
+}
+
 export function vogelOffset(index, count, radius) {
     if (!(count > 0) || !(radius > 0)) {
         return { x: 0, y: 0 }
@@ -178,7 +194,13 @@ export function createMosaicFlock({
     let followY = 0
     let following = false
     let formed = false
+    let gravity = 0
+    let mass = 0
     const deadCells = new Map()
+
+    function reachNow() {
+        return radius * lerp(REACH_MIN_RATIO, REACH_MAX_RATIO, gravity)
+    }
 
     function interestLimit() {
         return INTEREST_MIN_S + random() * (INTEREST_MAX_S - INTEREST_MIN_S)
@@ -195,7 +217,7 @@ export function createMosaicFlock({
 
     function updateInterest(particle, dt) {
         const step = Math.min(Math.max(dt, 0), INTEREST_MAX_DT)
-        const reach = radius * REACH_RATIO
+        const reach = reachNow()
 
         if (particle.mode === 'idle') {
             const away = Math.hypot(particle.x - followX, particle.y - followY)
@@ -367,6 +389,8 @@ export function createMosaicFlock({
 
         if (!wasFollowing) {
             formed = false
+            gravity = 0
+            mass = 0
             resetInterest()
         }
     }
@@ -443,6 +467,7 @@ export function createMosaicFlock({
 
         let moving = false
         let near = 0
+        let captured = 0
         const slack = cell * FORMED_CELL_SLACK
 
         if (pullX !== 0 || pullY !== 0) {
@@ -500,6 +525,10 @@ export function createMosaicFlock({
                 moving = true
             }
 
+            if (following && particle.mode === 'chasing' && particle.wait <= 0) {
+                captured += 1
+            }
+
             const target = targetOf(particle)
             stepSpringPoint(particle, target.x, target.y, dt, particle.spring)
 
@@ -515,6 +544,10 @@ export function createMosaicFlock({
         if (following && near / particles.length >= 0.85) {
             formed = true
         }
+
+        mass = following ? captured / particles.length : 0
+        const ease = 1 - Math.exp(-Math.min(Math.max(dt, 0), INTEREST_MAX_DT) / GRAVITY_EASE_S)
+        gravity += (gravityForMass(mass) - gravity) * ease
 
         if (power === 'closing' && !moving) {
             power = 'off'
@@ -688,6 +721,12 @@ export function createMosaicFlock({
         },
         get radius() {
             return radius
+        },
+        get gravity() {
+            return gravity
+        },
+        get mass() {
+            return mass
         },
         get size() {
             return particles.length
