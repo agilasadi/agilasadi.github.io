@@ -40,7 +40,7 @@ Z-order: mosaic stage `z-index: 0` → `.page-front` `1` → `.page-shadow-top` 
 | `index.html` | The page: markup, copy, Tailwind classes, script tags |
 | `resources/style.css` | Source CSS: Tailwind layers, `:root` tokens, custom classes |
 | `dist/output.css` | Generated. Do not edit by hand |
-| `tailwind.config.js` | `content` is `./index.html` only. `gray-100`–`400` map to `--ui-ink-*` |
+| `tailwind.config.js` | `content` is `./index.html` only. `gray-100`–`400` map to `--ui-ink-*`, `white` to `--ui-ink-strong` |
 | `resources/js/pageShadows.js` | Pins the top/bottom fades to the scrolling column |
 | `resources/js/mosaic/boot.js` | Wires the pointer ring to the canvas texture |
 | `resources/js/mosaic/pointerRing.js` | Spring-followed pointer ring |
@@ -53,7 +53,7 @@ Z-order: mosaic stage `z-index: 0` → `.page-front` `1` → `.page-shadow-top` 
 
 ## Visual system
 
-Tokens live on `:root` in `resources/style.css`: `--ui-bg`, `--ui-accent`, `--ui-ink-100`–`400`, `--ui-line`, `--ui-shadow`. Page background is charcoal `rgb(11 15 18)`. The name uses Sora; everything else is monospace via `* { font-family: monospace }`. Poppins is loaded in `index.html` but unused.
+Tokens live on `:root` in `resources/style.css`: `--ui-bg`, `--ui-accent`, `--ui-ink-strong`, `--ui-ink-100`–`400`, `--ui-line`, `--ui-shadow`, `--ui-mosaic-lift`. Dark is the default (charcoal `rgb(11 15 18)`); `@media (prefers-color-scheme: light)` swaps the same tokens for a light set. There is no manual theme toggle. The name uses Sora; everything else is monospace via `* { font-family: monospace }`. Poppins is loaded in `index.html` but unused.
 
 Reuse `gray-*` utilities and the existing custom classes (`.shadowed-box-border`, `.clickable-text-button`, `.page-front`, `.profile-image-*`). Do not add a new palette, hex one-offs, or a CSS framework.
 

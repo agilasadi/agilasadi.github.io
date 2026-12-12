@@ -22,7 +22,7 @@ export const DEAD_DELTA = -5
 export const LIFT_FACE_DELTA = 9
 export const STRIKE_GLOW_MAX = 0.15
 
-export function mosaicPalette(bg = PAGE_BG_RGB) {
+export function mosaicPalette(bg = PAGE_BG_RGB, lift = LIFT_FACE_DELTA) {
     const base = Array.isArray(bg) && bg.length >= 3
         ? bg.slice(0, 3).map((n) => Math.min(255, Math.max(0, n)))
         : PAGE_BG_RGB.slice()
@@ -32,6 +32,7 @@ export function mosaicPalette(bg = PAGE_BG_RGB) {
         shade: base.map((c) => Math.min(255, Math.max(0, c + SHADE_DELTA))),
         dead: base.map((c) => Math.min(255, Math.max(0, c + DEAD_DELTA))),
         tones: TONE_DELTAS.map((delta) => base.map((c) => Math.min(255, Math.max(0, c + delta)))),
+        lift: Number.isFinite(lift) ? lift : LIFT_FACE_DELTA,
     }
 }
 
@@ -199,6 +200,16 @@ function readPageBgRgb() {
     return readCssRgb('--ui-bg', PAGE_BG_RGB)
 }
 
+function readLiftDelta() {
+    try {
+        const raw = getComputedStyle(document.documentElement).getPropertyValue('--ui-mosaic-lift').trim()
+
+        return raw === '' ? LIFT_FACE_DELTA : Number(raw)
+    } catch {
+        return LIFT_FACE_DELTA
+    }
+}
+
 function restRgb(display, index) {
     return [
         display[index * 3],
@@ -277,7 +288,7 @@ function paintDisplay(ctx, display, cols, rows, glows, now, accent, palette, cel
     for (const plate of lifted) {
         paintFace(
             ctx,
-            plate.rgb.map((c) => Math.min(255, c + LIFT_FACE_DELTA)),
+            plate.rgb.map((c) => Math.min(255, Math.max(0, c + palette.lift))),
             plate.col,
             plate.row,
             highlight,
@@ -369,7 +380,7 @@ export function bootPointerTexture(root = document) {
     let idleTimer = 0
     let lastGather = null
     let palette = mosaicPalette()
-    const accent = readAccentRgb()
+    let accent = readAccentRgb()
 
     function pruneGlows(now) {
         for (const [index, startedAt] of glows) {
@@ -483,7 +494,8 @@ export function bootPointerTexture(root = document) {
     function layout() {
         const next = mosaicLayoutForStage(stage)
         const dpr = window.devicePixelRatio || 1
-        palette = mosaicPalette(readPageBgRgb())
+        palette = mosaicPalette(readPageBgRgb(), readLiftDelta())
+        accent = readAccentRgb()
 
         if (next.cols !== cols || next.rows !== rows) {
             cols = next.cols
@@ -605,6 +617,9 @@ export function bootPointerTexture(root = document) {
         observer.observe(guide)
     }
 
+    const colorScheme = window.matchMedia?.('(prefers-color-scheme: light)')
+    colorScheme?.addEventListener?.('change', layout)
+
     return {
         applyRingBorder: gather,
         gather,
@@ -616,6 +631,7 @@ export function bootPointerTexture(root = document) {
         clearBorderVisits: rest,
         destroy() {
             observer.disconnect()
+            colorScheme?.removeEventListener?.('change', layout)
             clearIdleTimer()
             stopTick()
         },

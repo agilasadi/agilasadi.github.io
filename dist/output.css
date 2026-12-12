@@ -803,7 +803,7 @@ video {
 
 .text-white {
   --tw-text-opacity: 1;
-  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+  color: rgb(var(--ui-ink-strong) / var(--tw-text-opacity, 1));
 }
 
 .underline {
@@ -817,14 +817,33 @@ video {
 }
 
 :root {
+  color-scheme: dark;
   --ui-bg: 11 15 18;
   --ui-accent: 200 200 200;
+  --ui-ink-strong: 255 255 255;
   --ui-ink-100: 244 240 235;
   --ui-ink-200: 230 224 217;
   --ui-ink-300: 210 202 194;
   --ui-ink-400: 158 148 140;
   --ui-line: 52 58 61;
   --ui-shadow: 8 10 12;
+  --ui-mosaic-lift: 9;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --ui-bg: 244 241 236;
+    --ui-accent: 70 66 62;
+    --ui-ink-strong: 0 0 0;
+    --ui-ink-100: 26 24 22;
+    --ui-ink-200: 40 37 34;
+    --ui-ink-300: 72 67 62;
+    --ui-ink-400: 122 114 107;
+    --ui-line: 212 205 197;
+    --ui-shadow: 120 110 100;
+    --ui-mosaic-lift: -14;
+  }
 }
 
 * {
@@ -1078,7 +1097,7 @@ section:last-child .line-height-0 {
 
 .hover\:text-white:hover {
   --tw-text-opacity: 1;
-  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+  color: rgb(var(--ui-ink-strong) / var(--tw-text-opacity, 1));
 }
 
 .hover\:opacity-100:hover {
@@ -1087,12 +1106,12 @@ section:last-child .line-height-0 {
 
 .focus\:text-white:focus {
   --tw-text-opacity: 1;
-  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+  color: rgb(var(--ui-ink-strong) / var(--tw-text-opacity, 1));
 }
 
 .active\:text-white:active {
   --tw-text-opacity: 1;
-  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+  color: rgb(var(--ui-ink-strong) / var(--tw-text-opacity, 1));
 }
 
 @media (min-width: 640px) {

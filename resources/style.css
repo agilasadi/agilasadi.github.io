@@ -3,14 +3,33 @@
 @tailwind utilities;
 
 :root {
+    color-scheme: dark;
     --ui-bg: 11 15 18;
     --ui-accent: 200 200 200;
+    --ui-ink-strong: 255 255 255;
     --ui-ink-100: 244 240 235;
     --ui-ink-200: 230 224 217;
     --ui-ink-300: 210 202 194;
     --ui-ink-400: 158 148 140;
     --ui-line: 52 58 61;
     --ui-shadow: 8 10 12;
+    --ui-mosaic-lift: 9;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        color-scheme: light;
+        --ui-bg: 244 241 236;
+        --ui-accent: 70 66 62;
+        --ui-ink-strong: 0 0 0;
+        --ui-ink-100: 26 24 22;
+        --ui-ink-200: 40 37 34;
+        --ui-ink-300: 72 67 62;
+        --ui-ink-400: 122 114 107;
+        --ui-line: 212 205 197;
+        --ui-shadow: 120 110 100;
+        --ui-mosaic-lift: -14;
+    }
 }
 
 * {

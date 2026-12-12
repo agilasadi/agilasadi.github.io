@@ -3,6 +3,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        white: 'rgb(var(--ui-ink-strong) / <alpha-value>)',
         gray: {
           100: 'rgb(var(--ui-ink-100) / <alpha-value>)',
           200: 'rgb(var(--ui-ink-200) / <alpha-value>)',
