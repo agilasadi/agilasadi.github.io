@@ -40,6 +40,32 @@ export const RUSH_OMEGA = 11
 export const RUSH_ZETA = 1
 export const RUSH_VANISH_PX = 10
 export const RUSH_MAX_S = 3
+export const INTEREST_REST_MIN_S = 1.5
+export const INTEREST_REST_MAX_S = 4
+export const HIVE_STILL_PX = 2
+export const HIVE_DELAY_S = 0.3
+export const HIVE_RAMP_S = 0.8
+export const HIVE_EASE_S = 0.25
+export const HIVE_HOLD_SLACK = 1
+export const HIVE_SPREAD = 0.1
+export const HIVE_CRAWL_TURN = 0.12
+export const HIVE_CRAWL_PX = 6
+export const HIVE_CRAWL_HZ_MIN = 0.1
+export const HIVE_CRAWL_HZ_MAX = 0.35
+export const HIVE_FLYER_FRACTION = 0.12
+export const HIVE_FLY_SPEED_MIN = 1.4
+export const HIVE_FLY_SPEED_MAX = 2.8
+export const HIVE_FLY_RADIUS_MIN = 0.6
+export const HIVE_FLY_RADIUS_MAX = 1.6
+export const HIVE_FLY_WOBBLE = 0.25
+export const HIVE_FLY_WOBBLE_HZ_MIN = 0.3
+export const HIVE_FLY_WOBBLE_HZ_MAX = 0.9
+export const HIVE_SORTIE_RATE = 0.03
+export const HIVE_SORTIE_REACH_MIN = 1.5
+export const HIVE_SORTIE_REACH_MAX = 2.3
+export const HIVE_SORTIE_SPREAD = 0.7
+export const HIVE_SORTIE_MIN_S = 0.35
+export const HIVE_SORTIE_MAX_S = 0.8
 
 export const FLOCK_BASE_CELL_SIZE = 16
 export const FLOCK_COUNT_MULTIPLIER = 6
@@ -196,14 +222,46 @@ export function createMosaicFlock({
     let formed = false
     let gravity = 0
     let mass = 0
+    let stillFor = 0
+    let agitation = 0
+    let hiveClock = 0
     const deadCells = new Map()
 
     function reachNow() {
         return radius * lerp(REACH_MIN_RATIO, REACH_MAX_RATIO, gravity)
     }
 
+    function between(min, max) {
+        return min + random() * (max - min)
+    }
+
     function interestLimit() {
-        return INTEREST_MIN_S + random() * (INTEREST_MAX_S - INTEREST_MIN_S)
+        return between(INTEREST_MIN_S, INTEREST_MAX_S)
+    }
+
+    function hiveTraits() {
+        const tau = Math.PI * 2
+        const crawlRate = () => between(HIVE_CRAWL_HZ_MIN, HIVE_CRAWL_HZ_MAX) * tau
+
+        return {
+            flyer: random() < HIVE_FLYER_FRACTION,
+            turnRate: crawlRate(),
+            driftRateX: crawlRate(),
+            driftRateY: crawlRate(),
+            phase: random() * tau,
+            flySpeed: between(HIVE_FLY_SPEED_MIN, HIVE_FLY_SPEED_MAX) * (random() < 0.5 ? -1 : 1),
+            flyRadius: between(HIVE_FLY_RADIUS_MIN, HIVE_FLY_RADIUS_MAX),
+            wobbleRate: between(HIVE_FLY_WOBBLE_HZ_MIN, HIVE_FLY_WOBBLE_HZ_MAX) * tau,
+        }
+    }
+
+    function calm() {
+        stillFor = 0
+        agitation = 0
+
+        for (const particle of particles) {
+            particle.sortie = 0
+        }
     }
 
     function resetInterest() {
@@ -211,6 +269,8 @@ export function createMosaicFlock({
             particle.mode = 'idle'
             particle.held = 0
             particle.wait = 0
+            particle.rest = 0
+            particle.sortie = 0
             particle.limit = interestLimit()
         }
     }
@@ -234,7 +294,10 @@ export function createMosaicFlock({
         }
 
         if (particle.mode === 'bored') {
-            if (Math.hypot(particle.homeX - followX, particle.homeY - followY) > reach) {
+            particle.rest -= step
+
+            if (particle.rest <= 0
+                || Math.hypot(particle.homeX - followX, particle.homeY - followY) > reach) {
                 particle.mode = 'idle'
             }
 
@@ -247,8 +310,9 @@ export function createMosaicFlock({
             return true
         }
 
-        const inside = Math.hypot(particle.x - followX, particle.y - followY)
-            < radius * INTEREST_RADIUS_RATIO
+        const hiveReach = 1 + agitation * HIVE_HOLD_SLACK
+        const inside = particle.sortie > 0 || Math.hypot(particle.x - followX, particle.y - followY)
+            < radius * INTEREST_RADIUS_RATIO * hiveReach
 
         if (!inside) {
             particle.held = 0
@@ -260,6 +324,8 @@ export function createMosaicFlock({
 
         if (particle.held >= particle.limit) {
             particle.mode = 'bored'
+            particle.sortie = 0
+            particle.rest = between(INTEREST_REST_MIN_S, INTEREST_REST_MAX_S)
 
             return false
         }
@@ -292,12 +358,18 @@ export function createMosaicFlock({
                 mode: 'idle',
                 held: 0,
                 wait: 0,
+                rest: 0,
                 limit: interestLimit(),
+                sortie: 0,
+                sortieX: 0,
+                sortieY: 0,
+                hive: hiveTraits(),
                 spring: springFor(springScale, loose ? LOOSE_ZETA : zeta),
             }
         })
         following = false
         formed = false
+        calm()
         deadCells.clear()
     }
 
@@ -314,7 +386,11 @@ export function createMosaicFlock({
             return { x: particle.homeX, y: particle.homeY }
         }
 
-        const slot = vogelOffset(particle.slot, particles.length, radius)
+        if (particle.sortie > 0) {
+            return { x: followX + particle.sortieX, y: followY + particle.sortieY }
+        }
+
+        const slot = hiveOffset(particle, vogelOffset(particle.slot, particles.length, radius))
         const pull = Math.hypot(pullX, pullY)
 
         if (pull < PULL_EPSILON) {
@@ -333,6 +409,55 @@ export function createMosaicFlock({
             x: followX + dirX * along * (1 + stretch) + perpX * squeeze,
             y: followY + dirY * along * (1 + stretch) + perpY * squeeze,
         }
+    }
+
+    function hiveOffset(particle, slot) {
+        if (agitation <= 0) {
+            return slot
+        }
+
+        const hive = particle.hive
+
+        if (hive.flyer) {
+            const angle = hive.phase + hive.flySpeed * hiveClock
+            const wobble = 1 + HIVE_FLY_WOBBLE * Math.sin(hive.wobbleRate * hiveClock + hive.phase)
+            const reach = radius * hive.flyRadius * wobble
+
+            return {
+                x: lerp(slot.x, Math.cos(angle) * reach, agitation),
+                y: lerp(slot.y, Math.sin(angle) * reach, agitation),
+            }
+        }
+
+        const turn = agitation * HIVE_CRAWL_TURN * Math.sin(hive.turnRate * hiveClock + hive.phase)
+        const scale = 1 + agitation * HIVE_SPREAD
+        const cos = Math.cos(turn) * scale
+        const sin = Math.sin(turn) * scale
+        const crawl = agitation * HIVE_CRAWL_PX
+
+        return {
+            x: slot.x * cos - slot.y * sin + crawl * Math.sin(hive.driftRateX * hiveClock + hive.phase),
+            y: slot.x * sin + slot.y * cos + crawl * Math.cos(hive.driftRateY * hiveClock + hive.phase),
+        }
+    }
+
+    function stirHive(particle, step) {
+        if (particle.sortie > 0) {
+            particle.sortie -= step
+
+            return
+        }
+
+        if (random() >= HIVE_SORTIE_RATE * agitation * step) {
+            return
+        }
+
+        const slot = vogelOffset(particle.slot, particles.length, radius)
+        const angle = Math.atan2(slot.y, slot.x) + (random() - 0.5) * 2 * HIVE_SORTIE_SPREAD
+        const reach = radius * between(HIVE_SORTIE_REACH_MIN, HIVE_SORTIE_REACH_MAX)
+        particle.sortie = between(HIVE_SORTIE_MIN_S, HIVE_SORTIE_MAX_S)
+        particle.sortieX = Math.cos(angle) * reach
+        particle.sortieY = Math.sin(angle) * reach
     }
 
     function sync(next) {
@@ -367,6 +492,10 @@ export function createMosaicFlock({
             pullX += dx
             pullY += dy
 
+            if (moved > HIVE_STILL_PX) {
+                stillFor = 0
+            }
+
             if (moved > 0) {
                 for (const particle of particles) {
                     if (particle.loose && !particle.dead && particle.mode === 'chasing') {
@@ -391,6 +520,7 @@ export function createMosaicFlock({
             formed = false
             gravity = 0
             mass = 0
+            calm()
             resetInterest()
         }
     }
@@ -400,6 +530,7 @@ export function createMosaicFlock({
         formed = false
         pullX = 0
         pullY = 0
+        calm()
     }
 
     function pickSettledIdle(count) {
@@ -463,9 +594,17 @@ export function createMosaicFlock({
             return false
         }
 
-        clock += Math.min(Math.max(dt, 0), INTEREST_MAX_DT)
+        const tick = Math.min(Math.max(dt, 0), INTEREST_MAX_DT)
+        clock += tick
 
-        let moving = false
+        let moving = following
+
+        if (following) {
+            stillFor += tick
+            hiveClock += tick
+            const want = Math.min(1, Math.max(0, (stillFor - HIVE_DELAY_S) / HIVE_RAMP_S))
+            agitation += (want - agitation) * (1 - Math.exp(-tick / HIVE_EASE_S))
+        }
         let near = 0
         let captured = 0
         const slack = cell * FORMED_CELL_SLACK
@@ -523,6 +662,10 @@ export function createMosaicFlock({
 
             if (following && updateInterest(particle, dt)) {
                 moving = true
+
+                if (agitation > 0 && particle.mode === 'chasing' && particle.wait <= 0) {
+                    stirHive(particle, tick)
+                }
             }
 
             if (following && particle.mode === 'chasing' && particle.wait <= 0) {
@@ -623,6 +766,7 @@ export function createMosaicFlock({
         formed = false
         pullX = 0
         pullY = 0
+        calm()
 
         if (instant) {
             for (const particle of particles) {
@@ -669,6 +813,8 @@ export function createMosaicFlock({
                 particle.mode = 'idle'
                 particle.held = 0
                 particle.wait = 0
+                particle.rest = 0
+                particle.sortie = 0
             }
 
             deadCells.delete(index)
@@ -724,6 +870,9 @@ export function createMosaicFlock({
         },
         get gravity() {
             return gravity
+        },
+        get agitation() {
+            return agitation
         },
         get mass() {
             return mass
