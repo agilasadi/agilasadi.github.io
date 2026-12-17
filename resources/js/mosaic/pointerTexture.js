@@ -12,6 +12,7 @@ export const CELL_SIZE = TARGET_CELL_SIZE
 export const RING_OUTER_PLATES = 2
 export const RING_MID_PLATES = 4
 export const PLATFORM_LIFT = 2
+export const LIFTED_FACE_INSET = 1
 export const STRIKE_FADE_MS = 2800
 export const ACCENT_RGB = [200, 200, 200]
 export const PAGE_BG_RGB = [11, 15, 18]
@@ -222,16 +223,23 @@ function rgbCss(rgb) {
     return `rgb(${Math.round(rgb[0])} ${Math.round(rgb[1])} ${Math.round(rgb[2])})`
 }
 
-export function plateRect(col, row, cell, lift = 0) {
+export function plateRect(col, row, cell, lift = 0, inset = 0) {
     return {
-        x: col * cell,
-        y: row * cell - lift,
-        size: cell - CELL_GAP,
+        x: col * cell + inset,
+        y: row * cell - lift + inset,
+        size: cell - CELL_GAP - inset * 2,
     }
 }
 
-function paintFace(ctx, rgb, col, row, highlight, cell, lift = 0, bevel = true, shade = null) {
-    const { x, y, size } = plateRect(col, row, cell, lift)
+function snapToPixel(value, scale) {
+    return Math.round(value * scale) / scale
+}
+
+function paintFace(ctx, rgb, col, row, highlight, cell, lift = 0, bevel = true, shade = null, inset = 0, scale = 1) {
+    const plate = plateRect(col, row, cell, lift, inset)
+    const x = snapToPixel(plate.x, scale)
+    const y = snapToPixel(plate.y, scale)
+    const size = snapToPixel(plate.size, scale)
     ctx.fillStyle = rgbCss(rgb)
     ctx.fillRect(x, y, size, size)
 
@@ -260,6 +268,7 @@ function paintDisplay(ctx, display, cols, rows, glows, now, accent, palette, cel
     }
 
     const highlight = palette.tones[palette.tones.length - 1]
+    const scale = ctx.getTransform().a || 1
     const lifted = []
 
     for (let row = 0; row < rows; row += 1) {
@@ -281,7 +290,7 @@ function paintDisplay(ctx, display, cols, rows, glows, now, accent, palette, cel
                 continue
             }
 
-            paintFace(ctx, rgb, col, row, highlight, cell, 0, false)
+            paintFace(ctx, rgb, col, row, highlight, cell, 0, false, null, 0, scale)
         }
     }
 
@@ -294,8 +303,10 @@ function paintDisplay(ctx, display, cols, rows, glows, now, accent, palette, cel
             highlight,
             cell,
             PLATFORM_LIFT,
-            true,
-            palette.shade,
+            false,
+            null,
+            LIFTED_FACE_INSET,
+            scale,
         )
     }
 }
