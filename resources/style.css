@@ -121,6 +121,13 @@ body {
     container-type: inline-size;
 }
 
+@media (min-width: 1024px) {
+    .role-line {
+        white-space: nowrap;
+        font-size: 1.3125rem;
+    }
+}
+
 .profile-image-container {
     width: 3.125rem;
     border-radius: 50%;
