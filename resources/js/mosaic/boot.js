@@ -1,12 +1,30 @@
 import { bootPointerRing } from './pointerRing.js'
 import { bootPointerTexture } from './pointerTexture.js'
 
+export const READING_SCROLL_PX = 1
+
 function boot() {
     const texture = bootPointerTexture()
+    let reading = window.scrollY >= READING_SCROLL_PX
+
     bootPointerRing(document, {
-        onPosition: texture.gather,
+        onPosition: (...args) => {
+            if (!reading) {
+                texture.gather(...args)
+            }
+        },
         onLeave: texture.disperse,
     })
+
+    window.addEventListener('scroll', () => {
+        const next = window.scrollY >= READING_SCROLL_PX
+
+        if (next && !reading) {
+            texture.disperse()
+        }
+
+        reading = next
+    }, { passive: true })
 
     texture.setEnabled(true)
 
