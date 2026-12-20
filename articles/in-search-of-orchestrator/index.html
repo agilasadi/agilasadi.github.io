@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>In search of Orchestrator · Agil Asadi</title>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+        content="I could not keep up with five agent sessions. So I put code between me and the agents: scripts decide what reaches me and what counts as done.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="In search of Orchestrator">
+    <meta property="og:description"
+        content="I could not keep up with five agent sessions. So I put code between me and the agents: scripts decide what reaches me and what counts as done.">
+    <meta property="og:url" content="https://agilasadi.github.io/articles/in-search-of-orchestrator/">
+    <meta property="og:image" content="https://agilasadi.github.io/articles/in-search-of-orchestrator/images/social-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="628">
+    <meta property="og:image:alt" content="Diagram: the models sit between two layers of code. Me, the Band, a Coordinator and a Worker, then Scripts that are the only writers of the state, and the Files.">
+    <meta property="article:published_time" content="2026-12-20">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://agilasadi.github.io/articles/in-search-of-orchestrator/">
+    <link rel="icon" href="/picture-100p.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap" rel="stylesheet">
+    <link href="/dist/output.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="page-shadow-top" aria-hidden="true"></div>
+    <div class="page-shadow-bottom" aria-hidden="true"></div>
+
+    <div class="article-shell page-front" data-mosaic-guide>
+        <div class="article-layout">
+            <aside class="article-rail">
+                <a class="article-back" href="/"><svg class="article-back-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"/></svg><span>Agil Asadi</span></a>
+                <h1 class="article-title">In search of Orchestrator</h1>
+                <p class="article-meta"><time datetime="2026-12-20">20 December 2026</time> · 14 min read</p>
+
+                <nav class="article-toc" aria-label="Sections">
+                    <ul>
+                        <li class="clickable-text-button"><span class="anchor-icon article-toc-hash">#</span><a href="#the-only-human">The only human</a></li>
+                        <li class="clickable-text-button"><span class="anchor-icon article-toc-hash">#</span><a href="#proof-first">Proof first</a></li>
+                        <li class="clickable-text-button"><span class="anchor-icon article-toc-hash">#</span><a href="#what-i-built">What I built</a></li>
+                        <li class="clickable-text-button"><span class="anchor-icon article-toc-hash">#</span><a href="#ask-once-read-once">Ask once, read once</a></li>
+                        <li class="clickable-text-button"><span class="anchor-icon article-toc-hash">#</span><a href="#the-pattern">The pattern</a></li>
+                        <li class="clickable-text-button"><span class="anchor-icon article-toc-hash">#</span><a href="#what-my-logs-show">What my logs show</a></li>
+                        <li class="clickable-text-button"><span class="anchor-icon article-toc-hash">#</span><a href="#where-it-doesnt-fit">Where it doesn’t fit</a></li>
+                        <li class="clickable-text-button"><span class="anchor-icon article-toc-hash">#</span><a href="#how-to-start-small">How to start small</a></li>
+                        <li class="clickable-text-button"><span class="anchor-icon article-toc-hash">#</span><a href="#sources">Sources</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <main class="article-main" data-page-shadow-column>
+                <article class="article-panel">
+                    <div class="article-body">
+                        <h2 id="the-only-human">The only human</h2>
+                        <p>I could not keep up with five sessions. I told a colleague so on 19 October 2026: there is a limit to how much I can read and understand in a day. I know the date because that sentence is in my Agent Friction Log, a file I keep to improve my habits. My agents add to it whenever I react to something that cost me.</p>
+                        <p>Agents are fast, much faster than any of us were at our best. One session can produce thousands of words in minutes, and there is no limit on how many of them you can run in parallel as long as you have the tokens. That said, they cannot finish as fast as you can give work to them, so while one runs you open the next.</p>
+                        <p>The real limitation is how many sessions you can manage in parallel. I’ll admit it: not many.</p>
+                        <p>It is not only the count. Most agent output is clutter. The one or two things you need to act on are in there, but dressed up in evenly structured sentences, so you have to read every output with criticism. In a very long one they sit in different parts, and it takes discipline to outline them all. When you miss one it is lost in the session, with no one logging or correcting it, until it surfaces late in the process.</p>
+                        <p>The limitation is older than agents: in Positioning (1981), Al Ries and Jack Trout argued that we live in the first “overcommunicated society,” where the mind protects itself by filtering out most of what it receives.</p>
+                        <p>So I stopped trying to get better at juggling sessions and tried something else. Most of the time I am not talking to an agent anymore. I only work with the result of deterministic tools, and agents do the work under the hood. I talk to an agent when close steering is needed. It is not a perfect setup, and I will show you where it went wrong, but I have not gone back to five sessions.</p>
+                        <p>I put code between me and the agents: scripts decide what reaches me and what counts as done. The model proposes. Code decides.</p>
+
+                        <h2 id="proof-first">Proof first</h2>
+                        <p>Two months of logs back this with three numbers. In a random sample of 60 of the questions that reached me, 55 were real decisions. Of the 572 entries in my friction log, 344 record a rule the agent already had and broke. And my tickets with a merged pull request went from about 3.5 a week to about 6.6.</p>
+                        <div class="article-stats">
+                            <div class="article-stat">
+                                <div class="article-stat-value">55 / 60</div>
+                                <div class="article-stat-label">sampled questions that were real decisions</div>
+                            </div>
+                            <div class="article-stat">
+                                <div class="article-stat-value">344 / 572</div>
+                                <div class="article-stat-label">friction entries where the agent broke a rule it already had</div>
+                            </div>
+                            <div class="article-stat">
+                                <div class="article-stat-value">3.5 → 6.6</div>
+                                <div class="article-stat-label">tickets with a merged pull request, per week</div>
+                            </div>
+                        </div>
+
+                        <h2 id="what-i-built">What I built</h2>
+                        <p>If you have ever worked with a good project manager, you already know the shape of this. An orchestrator is an agent that doesn’t do the work itself. It takes what you want, breaks it into tasks, gives each task to another agent with a short brief, and brings the results back to you. That is the usual picture. In mine the orchestration happens as a result of the complete process, and it is not one agent or a session. I look at what matters, and when things aren’t working out I can see that from the information that is relayed to me.</p>
+                        <p>A message of mine first meets the band, the code that pins my goals above the prompt. The band has a script work out which topic the message belongs to and passes it to that topic’s coordinator. A coordinator is one background agent for one topic: it decides what should happen next, gives the work to workers, takes the result and updates its notes.</p>
+                        <p>What moves between them is carried by scripts and files. Where a model does hand something on, in a brief, it quotes me instead of retelling it. In reality there are more steps in between, and more than one way for a prompt to travel down the band. The picture below shows the layers it passes through.</p>
+                        <figure class="article-figure">
+                            <a href="/articles/in-search-of-orchestrator/images/orchestrator-layers.png" target="_blank" rel="noopener" aria-label="Open full-size image"><img src="/articles/in-search-of-orchestrator/images/orchestrator-layers.png" width="1344" height="960" loading="lazy"
+                                alt="Diagram: the models sit between two layers of code. My message goes to the Band, which routes each message and launches the agents. The Band passes it to a Coordinator, one per topic, which sends a brief to a Worker for one task and gets a result back. Below them, Scripts are the only writers of the state and read and write the Files: goals, log and briefs."></a>
+                            <figcaption>the layers of my orchestrator and what they trade · from the plugin’s README and agent files, December 2026</figcaption>
+                        </figure>
+                        <p>Others have written more about what is possible with long-lived sessions that hold the context of tasks across different topics. Addy Osmani’s <a href="https://addyosmani.com/blog/code-agent-orchestra/" target="_blank" rel="noopener">The Code Agent Orchestra</a>, Anthropic’s <a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a> and Stripe’s write-up of its <a href="https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2" target="_blank" rel="noopener">Minions</a> are good places to start. In this article I focus on my own implementation, and I encourage you to explore other patterns to find what suits your use case best.</p>
+                        <p>The code is <a href="https://github.com/agilasadi/orchestrator" target="_blank" rel="noopener">on GitHub</a>. It is my personal interpretation of the pattern, and it started as a list. It is far from perfect, and it works best with the Claude Code plugin in Cursor.</p>
+                        <p>It all started with a simple idea: I wanted one list where every topic that I was tracking would have a status, and a way to maintain progress in every topic despite the number of open topics, without relying on my memory. Progress had to be maintained even if I returned to the same topic a few days after first prompting it. The first implementation was flawless, for a day. However, as I continued to work with it, I noticed several issues. The agent blurred the goal list, shortened my instructions with each hand-off, rewrote the daily log until the specifics faded, and ran investigations itself instead of delegating them.</p>
+
+                        <h2 id="ask-once-read-once">Ask once, read once</h2>
+                        <p>A request passes through six steps, and I appear in only the first and the last unless a real decision comes up.</p>
+                        <figure class="article-figure">
+                            <a href="/articles/in-search-of-orchestrator/images/six-steps.png" target="_blank" rel="noopener" aria-label="Open full-size image"><img src="/articles/in-search-of-orchestrator/images/six-steps.png" width="1344" height="1102" loading="lazy"
+                                alt="Flow chart of sixteen actions across six steps: Intake, Plan, Dispatch, Execute, Verify and Report. Each action is marked as done by me, by the coordinator, by a worker on a stronger or a smaller model, or by a script that runs no model. If a check fails in Verify, the work goes back to Execute. 16 actions: 5 by scripts, 4 by the coordinator, 4 by workers, 3 by me."></a>
+                            <figcaption>six steps by who does them · my orchestrator setup, December 2026</figcaption>
+                        </figure>
+                        <p>Each row is one step, read left to right, and the line carries on into the next row. Filled blue is a worker on a stronger model, for planning and review. Outlined blue is the worker that builds. Orange is a worker on a smaller model, for read-only look-ups. I appear three times, and five of the sixteen actions run no model at all.</p>
+                        <ol>
+                            <li><strong>Intake.</strong> A request reaches the coordinator from me or from another session. It records the request as a goal and merges it with any duplicate. A script writes the goal list.</li>
+                            <li><strong>Plan.</strong> A read-only worker on a stronger model plans the change. If a real decision is missing, the coordinator asks me in a dialog.</li>
+                            <li><strong>Dispatch.</strong> The coordinator writes a numbered brief: the goal, the done-condition, the constraints and my own words. A script gives the worker an isolated worktree, so I never have to think about worktrees myself.</li>
+                            <li><strong>Execute.</strong> A worker builds and commits. Pushes and pull requests go through the scripts I allowed.</li>
+                            <li><strong>Verify.</strong> Scripts run CI, smoke checks and gates. A second worker, also on a stronger model, reviews the diff with fresh eyes. A failing check goes back to the worker, not to me.</li>
+                            <li><strong>Report.</strong> I get one line per goal.</li>
+                        </ol>
+                        <p>Every worker starts with its own context, and it can run on its own model.</p>
+                        <p>That is the tidy version. My actual day looks more like a loop. I go round the goal list from the top and push each item one step forward.</p>
+                        <p>When I answer, I quote the line I am answering. It sounds like a small habit, but with many goals open a new message is easily taken for a different topic. So the orchestrator has a tool for that too: before it acts on anything I send, it matches the message to the topic it belongs to, or opens a new one.</p>
+                        <p>None of this is clever. It is repeatable, and that is what I never had with five sessions.</p>
+
+                        <h2 id="the-pattern">The pattern</h2>
+                        <p>We talk a lot about the context window of a model. An agent starts with a fresh one. As it makes turns, the window fills up, so you break the implementation process into parts and isolate them (plan → implement → verify). If a model summarizes and forgets the original direction, a reviewer that doesn’t have the implementation context can review the result against the plan. This is a pattern that you can program and repeat successfully.</p>
+                        <p>Humans have context too, and switching between sessions empties it. Every time I came back to a session I had to reload what it was doing, what I had decided and what it was waiting for.</p>
+                        <p>For me, parallel sessions had four costs: re-briefing, reading, interruptions and drift.</p>
+
+                        <h3 id="re-briefing">Re-briefing</h3>
+                        <p>I explained the same background to every session. Now goals, topics and the daily log live in files that outlast any session.</p>
+                        <p>I want to explain something once. The orchestrator keeps the goals, decisions, constraints and current state in a daily log, and it puts the relevant part into each worker’s brief.</p>
+                        <p>At first the orchestrator passed on its summary of what I had said, and with every hop the instruction got a little shorter. Two days later it was gone and I was repeating myself. Now the briefs quote me verbatim.</p>
+                        <p>This extends to logs and everything else the agent does to maintain context. If you have put enough load on an agent, you have probably observed how it tends to forget important context when it summarizes the conversation. A log is intended to carry that context over to a new agent, but it only stays useful if the agent touches it as little and as rarely as possible. If it rewrites the file every time it reads it, the context gets summarized a little more on each pass, until the specifics are blurred and the links are cut off with “...” and no longer open.</p>
+                        <p>So updates go through scripts that let the agent change only the part that changed.</p>
+                        <p>Two more things broke here. The orchestrator ran investigations itself and filled its own context, so now anything over two tool calls goes to a worker. And each restart re-read the whole log, at 100,000 to 200,000 tokens a time, so now I resume the same orchestrator and move mechanical steps into scripts.</p>
+
+                        <h3 id="reading">Reading</h3>
+                        <p>Every session reported in full, each in its own format. Agents can generate much faster than I can check. Addy Osmani makes the same point in <a href="https://addyosmani.com/blog/code-agent-orchestra/" target="_blank" rel="noopener">The Code Agent Orchestra</a>: the constraint has moved from generation to verification, and he suggests keeping work in progress to three to five agents, depending on how much one person can review.</p>
+                        <p>Something has to decide what reaches me, and I would rather it wasn’t me. So every request becomes a goal on one prioritized list, whichever channel it came from.</p>
+                        <p>What reaches me is results, decisions that need me, and anything that went wrong. Everything else stays in files until I ask for it. My orchestrator shows me one line per goal. It says what is done, or what it needs from me.</p>
+                        <p>Two things broke. Answers I asked for landed in files I did not open, so I asked again. Now each goal line links to the thing to look at. And it relayed claims and reasons nobody had checked. Now every claim names its source, and real decisions stay with me.</p>
+                        <p>Getting that one line right took weeks. About 50 entries in my friction log are about replies that were too long, too dense, or that buried the one thing I had to do.</p>
+                        <figure class="article-figure">
+                            <a href="/articles/in-search-of-orchestrator/images/status-reply.png" target="_blank" rel="noopener" aria-label="Open full-size image"><img src="/articles/in-search-of-orchestrator/images/status-reply.png" width="2438" height="774" loading="lazy"
+                                alt="An orchestrator reply in Cursor: what was built, a Needs you list with one line per goal, what is running, and the next action. Feature names, IDs and people are replaced with placeholders."></a>
+                            <figcaption>one status reply from my orchestrator redacted · 16 December 2026</figcaption>
+                        </figure>
+                        <p>Look at the third line of that reply: it says what nobody has checked yet.</p>
+
+                        <h3 id="interruptions">Interruptions</h3>
+                        <p>Every session asked its questions whenever it got to them, not when I was ready. Now what needs me is on the list, kept apart from what is waiting on someone else. I start at the top. If an item isn’t moving and isn’t blocked by another person, I take its next action.</p>
+                        <p>Most of the questions a worker asks are not really decisions. They are gaps in context: which branch, which convention, did I already decide this. An orchestrator can answer those on its own, because it knows the goals, the earlier decisions, the rules of the project and what the other workers are doing.</p>
+                        <p>What should be left for me are the real decisions: the ones that can’t be undone, the ambiguous ones, the expensive ones, and anything that leaves my machine.</p>
+                        <p>One thing broke: a full day of coordination closed two fixes. Now it offers the decisions that close open goals before starting new work.</p>
+                        <p>Between 11 November and 17 December, the 27 working days I have dialog logs for, my orchestrator put 385 question dialogs in front of me. That is about 14 a day, against roughly 16 tasks a day over the same days.</p>
+                        <p>I expected to find that many of those 385 were calls it could have made itself. They were not. The sample of 60 was random, and one of my agents classified it against the rule above: only 5 were pure context gaps. Push approvals alone were 19 of the 60. So most of the 14 a day is my own rule at work.</p>
+                        <figure class="article-figure">
+                            <a href="/articles/in-search-of-orchestrator/images/question-dialog.png" target="_blank" rel="noopener" aria-label="Open full-size image"><img src="/articles/in-search-of-orchestrator/images/question-dialog.png" width="1500" height="560" loading="lazy"
+                                alt="A question dialog headed Code map: the ticket for Feature A has no Where the code is section yet, write it now? Two options: Yes, write it, and No, leave the ticket."></a>
+                            <figcaption>one question from my orchestrator, recreated from its log · 16 December 2026</figcaption>
+                        </figure>
+
+                        <h3 id="drift">Drift</h3>
+                        <p>The same kind of task came back done five slightly different ways. Ask a model to do the same thing twice and you get two slightly different results. For anything mechanical that is a bad trade, because a script gives the same result every time, and does it faster without spending tokens. Creating a branch, running tests, filling in a ticket template, checking that a report has every field: none of that needs a model.</p>
+                        <p>Anything that must come out the same every time is a script.</p>
+                        <p>That is why, in my setup:</p>
+                        <ul>
+                            <li>Pushes and pull requests go through a short list of commands I have allowed.</li>
+                            <li>A ticket can’t move to QA until a smoke-check script has passed.</li>
+                            <li>A script writes the goal list.</li>
+                            <li>A ticket moves to Ready for QA only when a script finds every part of the QA handover in it.</li>
+                            <li>Before a push, a script flags parameters read by magic index. Some pushes run to 70,000 lines, and past its context limit a model is flipping a coin.</li>
+                        </ul>
+                        <p>The 344 friction entries from the top are this cost: a written rule already covered the failure. The agent had the rule in its context and broke it anyway.</p>
+                        <p>Others do the same. Osmani describes hooks that run lint and tests before a task can be marked complete. Claude Code’s dynamic workflows go all the way: a script holds the loop, the branching and the intermediate results, and the model’s context only receives the final answer.</p>
+
+                        <h2 id="what-my-logs-show">What my logs show</h2>
+                        <p>I would love to tell you that orchestration fixed everything from day one, but my own records say otherwise. Alongside my friction log, the orchestrator keeps its own log for every working day. Together they show that things got worse before they got better.</p>
+                        <figure class="article-figure">
+                            <a href="/articles/in-search-of-orchestrator/images/friction-log.png" target="_blank" rel="noopener" aria-label="Open full-size image"><img src="/articles/in-search-of-orchestrator/images/friction-log.png" width="1344" height="622" loading="lazy"
+                                alt="Bar chart of friction-log entries per week, 10 August to 14 December. Before the orchestrator starts on 19 October, weeks run from 9 to 31 entries, with one empty week in September. After it starts, entries peak at 95 in the week of 26 October, stay high through November, and fall to 15, 8 and 13 in the last three weeks."></a>
+                            <figcaption>my friction log · 572 entries, 10 Aug to 17 Dec 2026</figcaption>
+                        </figure>
+                        <ul>
+                            <li>I started orchestrating on 19 October.</li>
+                            <li>My log went from 77 entries in September to 207 in October and 206 in November.</li>
+                            <li>About a third of the entries in those two months were about the orchestrator itself.</li>
+                            <li>Since the start of December, no week has had more than 15.</li>
+                            <li>Between 19 October and 17 December the orchestrator logged 927 tasks over 44 working days, and from 28 October it wrote 729 worker briefs.</li>
+                        </ul>
+                        <p>There is no version of me that reads 729 transcripts, so something had to change.</p>
+                        <p>The two peaks in the chart line up with the two times I restructured the plugin. In the week of 26 October the session I type in became a relay, with a coordinator and workers running in the background. In the week of 9 November I moved to one coordinator per topic, routed by a script. Both times issues rose at first, then I patched it up and it got better. I kept changing the plugin in December, and those changes did not show up in the log.</p>
+                        <p>The friction is back where I started, not below it. The last three weeks, at 15, 8 and 13 entries, sit in the range of the weeks before 19 October, which ran from 9 to 31 apart from one empty week in September. What changed is how much work that friction covers. The ticket numbers from the top compare the ten weeks before 19 October with the nine weeks since. I count tickets and not pull requests, because the way we cut pull requests changed in that period.</p>
+                        <p>I can’t claim these logs prove that orchestration caused either change: December isn’t over, maybe I am just logging less, and more than the orchestrator changed in those weeks. What the friction log does show clearly is where the early failures were.</p>
+
+                        <h2 id="where-it-doesnt-fit">Where it doesn’t fit</h2>
+                        <p>The critique of all this deserves to be taken seriously. Osmani’s own <a href="https://raw.githubusercontent.com/addyosmani/agent-skills/main/references/orchestration-patterns.md" target="_blank" rel="noopener">orchestration patterns reference</a> lists an agent that runs the whole lifecycle as an anti-pattern, because nuance gets lost between steps, human checkpoints get skipped and the token cost roughly doubles.</p>
+                        <p>And parallel sessions are still the better choice sometimes:</p>
+                        <ul>
+                            <li>Exploratory work that needs close steering.</li>
+                            <li>A small number of unrelated tasks.</li>
+                            <li>A one-off that will never repeat.</li>
+                            <li>Learning a codebase, where seeing the detail is the point.</li>
+                        </ul>
+                        <p>Two of the three I can answer. On nuance, briefs quote me, so it survives the hand-off. On checkpoints my logs don’t show what the critique expects. Mine were not skipped: about 14 dialogs a day reached me, and most of them were real decisions.</p>
+                        <p>The token cost I have not answered. Every worker turn still has an orchestrator turn on top of it, and resuming the same orchestrator and moving mechanical steps into scripts limit that bill without removing it. For everything on that last list, a plain session is still the right tool.</p>
+
+                        <h2 id="how-to-start-small">How to start small</h2>
+                        <p>You don’t need a plugin to start. An orchestrator can be built one habit at a time, and the first four steps below pay off even if you never build one.</p>
+                        <ol>
+                            <li><strong>Write the state down.</strong> Keep goals and tasks in a file the agent reads and updates.</li>
+                            <li><strong>Script one mechanical step.</strong> Pick something you currently ask an agent to do the same way every time.</li>
+                            <li><strong>Fix one report format.</strong> Decide what a status looks like and require it.</li>
+                            <li><strong>Add one gate.</strong> Make “done” mean the tests passed, checked by a script.</li>
+                            <li><strong>Then delegate.</strong> Let one session hand tasks to others, with the file, the scripts and the gate already in place.</li>
+                        </ol>
+                        <p>By the time you get to step five you already have most of an orchestrator, and you will know from your own work whether you need the rest.</p>
+                        <p>If you have more experience with this pattern than I do and spot a mistake, here or in <a href="https://github.com/agilasadi/orchestrator" target="_blank" rel="noopener">the plugin</a>, please tell me. Every correction helps me improve it.</p>
+
+                        <h2 id="sources">Sources</h2>
+                        <ul>
+                            <li><a href="https://addyosmani.com/blog/code-agent-orchestra/" target="_blank" rel="noopener">The Code Agent Orchestra</a>, Addy Osmani: the verification bottleneck, limits on parallel agents, quality gates.</li>
+                            <li><a href="https://raw.githubusercontent.com/addyosmani/agent-skills/main/references/orchestration-patterns.md" target="_blank" rel="noopener">Orchestration patterns</a>, addyosmani/agent-skills: endorsed patterns and the case against an agent that runs the whole lifecycle.</li>
+                            <li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building effective agents</a>, Anthropic: workflow patterns, including an orchestrator with workers.</li>
+                            <li><a href="https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2" target="_blank" rel="noopener">Minions, part 2</a>, Stripe: blueprints that mix deterministic steps with agent loops.</li>
+                            <li><a href="https://code.claude.com/docs/en/sub-agents.md" target="_blank" rel="noopener">Create custom subagents</a>, Claude Code docs: separate context windows, summary-only results.</li>
+                            <li><a href="https://code.claude.com/docs/en/workflows.md" target="_blank" rel="noopener">Orchestrate subagents at scale with dynamic workflows</a>, Claude Code docs: who holds the plan, and the plan as a script.</li>
+                            <li><a href="https://code.claude.com/docs/en/worktrees" target="_blank" rel="noopener">Run parallel sessions with worktrees</a>, Claude Code docs: what worktrees isolate.</li>
+                            <li>Positioning: The Battle for Your Mind, Al Ries and Jack Trout, 1981: the overcommunicated society.</li>
+                        </ul>
+                        <p>The figures about my own setup come from two local records: my agent friction log and the orchestrator’s daily logs from 19 October 2026. I counted them on 17 December 2026. The ticket counts come from my merged pull requests on GitHub, collected on 20 December 2026.</p>
+                    </div>
+                </article>
+                <a class="article-back article-end" href="/"><svg class="article-back-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"/></svg><span>Agil Asadi</span></a>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="/resources/js/pageShadows.js"></script>
+    <script type="module" src="/resources/js/articleToc.js"></script>
+</body>
+
+</html>

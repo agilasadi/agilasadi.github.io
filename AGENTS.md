@@ -27,7 +27,7 @@ For anything a visitor would see (layout, mosaic, shadows, copy, type, photo), s
 `.page-front` (`[data-mosaic-guide]`) is `max-w-5xl` (1024px) and centered. On a wide screen the extra space is mosaic gutter, not wider copy. Do not switch back to Tailwind `container` (1280/1536) unless asked. Do not collapse the two-column layout unless asked.
 
 - Left (`lg:w-1/2`): name, intro, in-page nav, photo + socials. Sticky via `.lg:vh-100-128`. Photo stays visible at every breakpoint (no `hidden sm:block`).
-- Right (`#experiences`, `[data-page-shadow-column]`): Experiences, I Speak (`#languages`).
+- Right (`[data-page-shadow-column]`): Writing (`#writing`), Experiences (`#experiences`), I Speak (`#languages`).
 
 Below `lg` the same blocks stack in that order.
 
@@ -42,11 +42,13 @@ Z-order: mosaic stage `z-index: 0` → `.page-front` `1` → `.page-shadow-top` 
 | `dist/output.css` | Generated. Do not edit by hand |
 | `tailwind.config.js` | `content` is `./index.html` only. `gray-100`–`400` map to `--ui-ink-*`, `white` to `--ui-ink-strong` |
 | `resources/js/pageShadows.js` | Pins the top/bottom fades to the scrolling column |
+| `resources/js/articleToc.js` | Article pages: marks the section list link for the section being read (`is-active`, `aria-current`) |
 | `resources/js/mosaic/boot.js` | Wires the pointer ring to the canvas texture |
 | `resources/js/mosaic/pointerRing.js` | Spring-followed pointer ring |
 | `resources/js/mosaic/pointerTexture.js` | Canvas mosaic: layout, paint, gather / disperse / strike |
 | `resources/js/mosaic/mosaicFlock.js` | Plate particles: home cells, Vogel disk around the pointer, idle wander |
 | `resources/js/mosaic/leadMosaicAlign.js` | Grid origin and cell size from `[data-mosaic-guide]` |
+| `articles/<slug>/index.html` | Article pages, served at `/articles/<slug>/`. Styled by the `.article-*` classes in `resources/style.css`, because Tailwind does not scan these files. Root-absolute asset paths. Images in `articles/<slug>/images/` |
 | `picture.jpg` | Profile photo (`src` on the avatar) |
 | `picture-100p.png` | Favicon |
 | `picture.png` | Unused original. Leave it |
@@ -88,11 +90,11 @@ Do not restore full-width fades over the mosaic.
 Copy lives in `index.html`. First-person profile, not a product app.
 
 - Keep visual edits conservative. Do not restyle the page while changing copy.
-- Right-column sections are Experiences and I Speak. Do not bring back Approach, Tech Stack, Topics, or Practices.
+- Right-column sections are Writing, Experiences and I Speak. Writing lists the pages under `articles/`, newest first. Do not bring back Approach, Tech Stack, Topics, or Practices.
 - Do not add manifesto / “how I work” copy. The intro already covers that.
 - Do not add a copyright / “all rights reserved” line.
 - Do not invent jobs, dates, or skills. Past roles stay past tense.
-- In-page nav (`#experiences`, `#languages`) must match those sections.
+- In-page nav (`#writing`, `#experiences`, `#languages`) must match those sections.
 
 ## Commits
 
