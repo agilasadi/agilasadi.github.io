@@ -70,7 +70,7 @@ Ported from the o-scope marketing page. Hooks that this site actually uses:
 
 These selectors are leftovers and unused here. Do not wire them up or delete them as cleanup unless asked: `[data-lead-mosaic-card]`, `[data-lead-mosaic-row]`, `[data-lead-mosaic-window]`, `.public-column`.
 
-Behavior: plates sit on a grid sized from the guide. Pointer gather pulls a disk of plates into a flock (Vogel spiral). Leave sends them home. Holding the primary button past `POINTER_HOLD_DELAY_MS` does the same (shorter clicks leave the flock alone); releasing it gathers them again, as re-entering does. Idle wander relocates a few settled plates about once a second. Reduced motion: static mosaic, no ring, no wander.
+Behavior: the mosaic starts off; the `[data-dots-toggle]` switch turns it on. Plates sit on a grid sized from the guide. Pointer gather pulls a disk of plates into a flock (Vogel spiral). Leave sends them home. Holding the primary button past `POINTER_HOLD_DELAY_MS` does the same (shorter clicks leave the flock alone); releasing it gathers them again, as re-entering does. Idle wander relocates a few settled plates about once a second. Reduced motion: static mosaic, no ring, no wander.
 
 Keep the named constants (cell size, spring omega/zeta, idle counts, RGB). Do not re-inline numbers that already have exports.
 
