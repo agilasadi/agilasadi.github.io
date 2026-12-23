@@ -42,7 +42,7 @@ Z-order: mosaic stage `z-index: 0` → `.page-front` `1` → `.page-shadow-top` 
 | `dist/output.css` | Generated. Do not edit by hand |
 | `tailwind.config.js` | `content` is `./index.html` only. `gray-100`–`400` map to `--ui-ink-*`, `white` to `--ui-ink-strong` |
 | `resources/js/pageShadows.js` | Pins the top/bottom fades to the scrolling column |
-| `resources/js/articleToc.js` | Article pages: marks the section list link for the section being read (`is-active`, `aria-current`) |
+| `resources/js/articleToc.js` | Article pages: marks the section list link for the section being read (`is-active`, `aria-current`) and sets how much of each section is read (`--section-read`), which stretches the dash of the current one |
 | `resources/js/mosaic/boot.js` | Wires the pointer ring to the canvas texture |
 | `resources/js/mosaic/pointerRing.js` | Spring-followed pointer ring |
 | `resources/js/mosaic/pointerTexture.js` | Canvas mosaic: layout, paint, gather / disperse / strike |

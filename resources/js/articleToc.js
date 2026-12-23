@@ -1,43 +1,83 @@
-const ACTIVE_LINE = 0.3
-const BOTTOM_SLACK_PX = 2
+const LAND_SLACK_PX = 1
+const TAIL_MIN_VIEWPORT = 0.25
+
+export function sectionStarts(landings, contentEnd, maxScroll, tailMin) {
+    const starts = landings.map((landing) => Math.max(0, landing))
+    let anchor = 0
+
+    starts.forEach((start, index) => {
+        if (start <= maxScroll - tailMin) {
+            anchor = index
+        }
+    })
+
+    const from = starts[anchor]
+    const height = contentEnd - from
+
+    for (let index = anchor + 1; index < starts.length; index += 1) {
+        starts[index] = from + (maxScroll - from) * ((starts[index] - from) / height)
+    }
+
+    return starts
+}
+
+export function readingPosition(starts, maxScroll, scroll) {
+    let active = 0
+
+    starts.forEach((start, index) => {
+        if (start <= scroll + LAND_SLACK_PX) {
+            active = index
+        }
+    })
+
+    const end = starts[active + 1] ?? maxScroll
+    const span = end - starts[active]
+    const read = span > 0 ? (scroll - starts[active]) / span : 1
+
+    return { active, read: Math.min(1, Math.max(0, read)) }
+}
 
 export function bootArticleToc(root = document) {
+    const body = root.querySelector('.article-body')
     const links = Array.from(root.querySelectorAll('.article-toc a[href^="#"]'))
     const entries = links
         .map((link) => ({ link, target: root.getElementById(link.getAttribute('href').slice(1)) }))
         .filter((entry) => entry.target)
 
-    if (entries.length === 0) {
+    if (!body || entries.length === 0) {
         return
     }
 
     let current = null
     let ticking = false
 
-    function activeEntry() {
+    function measure() {
         const scrolling = root.scrollingElement || root.documentElement
-        const atBottom = window.scrollY > 0
-            && window.innerHeight + window.scrollY >= scrolling.scrollHeight - BOTTOM_SLACK_PX
+        const scroll = window.scrollY
+        const maxScroll = scrolling.scrollHeight - window.innerHeight
+        const landings = entries.map(({ target }) => (
+            target.getBoundingClientRect().top + scroll - parseFloat(getComputedStyle(target).scrollMarginTop)
+        ))
+        const starts = sectionStarts(
+            landings,
+            body.getBoundingClientRect().bottom + scroll,
+            maxScroll,
+            window.innerHeight * TAIL_MIN_VIEWPORT,
+        )
 
-        if (atBottom) {
-            return entries[entries.length - 1]
-        }
-
-        const line = window.innerHeight * ACTIVE_LINE
-        let active = entries[0]
-
-        for (const entry of entries) {
-            if (entry.target.getBoundingClientRect().top <= line) {
-                active = entry
-            }
-        }
-
-        return active
+        return readingPosition(starts, maxScroll, scroll)
     }
 
     function update() {
         ticking = false
-        const next = activeEntry()
+        const { active, read } = measure()
+
+        entries.forEach(({ link }, index) => {
+            const value = index < active ? 1 : index > active ? 0 : read
+            link.style.setProperty('--section-read', value.toFixed(3))
+        })
+
+        const next = entries[active]
 
         if (next === current) {
             return
