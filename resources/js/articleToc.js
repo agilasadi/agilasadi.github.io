@@ -72,12 +72,8 @@ export function bootArticleToc(root = document) {
         ticking = false
         const { active, read } = measure()
 
-        entries.forEach(({ link }, index) => {
-            const value = index < active ? 1 : index > active ? 0 : read
-            link.style.setProperty('--section-read', value.toFixed(3))
-        })
-
         const next = entries[active]
+        next.link.style.setProperty('--section-read', read.toFixed(3))
 
         if (next === current) {
             return

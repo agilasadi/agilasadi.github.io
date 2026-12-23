@@ -42,7 +42,7 @@ Z-order: mosaic stage `z-index: 0` → `.page-front` `1` → `.page-shadow-top` 
 | `dist/output.css` | Generated. Do not edit by hand |
 | `tailwind.config.js` | `content` is `./index.html` only. `gray-100`–`400` map to `--ui-ink-*`, `white` to `--ui-ink-strong` |
 | `resources/js/pageShadows.js` | Pins the top/bottom fades to the scrolling column |
-| `resources/js/articleToc.js` | Article pages: marks the section list link for the section being read (`is-active`, `aria-current`) and sets how much of each section is read (`--section-read`), which stretches the dash of the current one |
+| `resources/js/articleToc.js` | Article pages: marks the section list link for the section being read (`is-active`, `aria-current`) and sets how much of it is read (`--section-read`), which stretches its dash |
 | `resources/js/mosaic/boot.js` | Wires the pointer ring to the canvas texture |
 | `resources/js/mosaic/pointerRing.js` | Spring-followed pointer ring |
 | `resources/js/mosaic/pointerTexture.js` | Canvas mosaic: layout, paint, gather / disperse / strike |
@@ -55,7 +55,7 @@ Z-order: mosaic stage `z-index: 0` → `.page-front` `1` → `.page-shadow-top` 
 
 ## Visual system
 
-Tokens live on `:root` in `resources/style.css`: `--ui-bg`, `--ui-accent`, `--ui-ink-strong`, `--ui-ink-100`–`400`, `--ui-line`, `--ui-shadow`, `--ui-mosaic-lift`. Dark is the default (charcoal `rgb(11 15 18)`); `@media (prefers-color-scheme: light)` swaps the same tokens for a light set. There is no manual theme toggle. The name uses Sora; everything else is monospace via `* { font-family: monospace }`. Poppins is loaded in `index.html` but unused.
+Tokens live on `:root` in `resources/style.css`: `--ui-bg`, `--ui-accent`, `--ui-ink-strong`, `--ui-ink-100`–`400`, `--ui-line`, `--ui-shadow`, `--ui-mosaic-lift`. Dark is the default (charcoal `rgb(11 15 18)`); `@media (prefers-color-scheme: light)` swaps the same tokens for a light set. There is no manual theme toggle. The name, article titles and stat values use Sora 600 (`@font-face` in `resources/style.css`, preloaded in each page's `<head>` with the same URL, `Sora Fallback` sized to match it); everything else is monospace via `* { font-family: monospace }`.
 
 Reuse `gray-*` utilities and the existing custom classes (`.shadowed-box-border`, `.clickable-text-button`, `.page-front`, `.profile-image-*`). Do not add a new palette, hex one-offs, or a CSS framework.
 
