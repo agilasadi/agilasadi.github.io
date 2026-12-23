@@ -554,8 +554,16 @@ video {
   display: none;
 }
 
+.absolute {
+  position: absolute;
+}
+
 .relative {
   position: relative;
+}
+
+.-left-2\.5 {
+  left: -0.625rem;
 }
 
 .bottom-0 {
@@ -1055,24 +1063,6 @@ section:last-child .line-height-0 {
   opacity: 0;
 }
 
-.link-dash {
-  position: absolute;
-  top: 50%;
-  right: 100%;
-  width: 1.5rem;
-  height: 1px;
-  margin-right: 0.5rem;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 250ms;
-}
-
-.clickable-text-button:hover .link-dash,
-.clickable-text-button:has(:focus-visible) .link-dash {
-  transform: scaleX(1);
-}
-
 .emoji-wrapper::before {
   content: "😔";
   position: absolute;
@@ -1212,11 +1202,24 @@ section:last-child .line-height-0 {
   color: rgb(var(--ui-ink-strong));
 }
 
-.article-toc li:not(.is-active) .link-dash {
+.article-toc-dash {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 1.5rem;
+  height: 1px;
+  margin-right: 0.5rem;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 250ms;
+}
+
+.article-toc li:not(.is-active) .article-toc-dash {
   transition: none;
 }
 
-.article-toc li.is-active .link-dash {
+.article-toc li.is-active .article-toc-dash {
   transform: scaleX(calc(0.35 + 0.65 * var(--section-read, 0)));
 }
 
@@ -1434,7 +1437,7 @@ section:last-child .line-height-0 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .link-dash {
+  .article-toc-dash {
     transition: none;
   }
 }
@@ -1442,6 +1445,10 @@ section:last-child .line-height-0 {
 .hover\:text-white:hover {
   --tw-text-opacity: 1;
   color: rgb(var(--ui-ink-strong) / var(--tw-text-opacity, 1));
+}
+
+.hover\:opacity-100:hover {
+  opacity: 1;
 }
 
 .focus\:text-white:focus {
