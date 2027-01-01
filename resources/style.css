@@ -419,7 +419,7 @@ section:last-child .line-height-0 {
 }
 
 .article-cover {
-    margin: -2rem -1.25rem 2rem;
+    margin: calc(-2rem - 1px) calc(-1.25rem - 1px) 2rem;
 }
 
 .article-cover img {
@@ -429,7 +429,7 @@ section:last-child .line-height-0 {
 }
 
 .article-cover figcaption {
-    padding: 0.75rem 1.25rem 0;
+    padding: 0.75rem calc(1.25rem + 1px) 0;
     font-size: 0.8125rem;
     line-height: 1.6;
     color: rgb(var(--ui-ink-400));
@@ -596,12 +596,12 @@ section:last-child .line-height-0 {
     }
 
     .article-cover {
-        margin: -2.5rem -2.25rem 2.5rem;
+        margin: calc(-2.5rem - 1px) calc(-2.25rem - 1px) 2.5rem;
     }
 
     .article-cover figcaption {
-        padding-left: 2.25rem;
-        padding-right: 2.25rem;
+        padding-left: calc(2.25rem + 1px);
+        padding-right: calc(2.25rem + 1px);
     }
 
     .article-stats {
